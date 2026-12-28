@@ -1,6 +1,6 @@
 {
   "name": "zillow-scraper-api",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Zillow API client for Node.js: search listings and get property details as JSON",
   "main": "index.js",
   "types": "index.d.ts",

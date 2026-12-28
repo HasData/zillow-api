@@ -26,7 +26,7 @@ declare namespace ZillowAPI {
     propertyStatus?: Array<'comingSoon' | 'acceptingBackupOffers' | 'pendingAndUnderContract'>
     tours?: Array<'open' | '3d'>
     otherAmenities?: Array<'ac' | 'pool' | 'waterfront' | 'onsiteParking' | 'inUnitLaundry'
-      | 'acceptZillowApplications' | 'incomeRestricted' | 'appartmentCommunity'>
+      | 'acceptZillowApplications' | 'incomeRestricted' | 'apartmentCommunity'>
     views?: Array<'city' | 'mountain' | 'park' | 'water'>
     pets?: Array<'allowsLargeDogs' | 'allowsSmallDogs' | 'allowsCats'>
     basement?: Array<'finished' | 'unfinished'>
