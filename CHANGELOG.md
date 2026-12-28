@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1
+
+- Fixed: the `otherAmenities` type spells `apartmentCommunity` correctly, as the API now does.
+
 ## 1.1.0
 
 - Fixed: every request returned 404, because the client called an old address.
