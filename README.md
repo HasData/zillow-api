@@ -1,130 +1,142 @@
-# Zillow Scraper API
+# Zillow Scraper API for Node.js
+
+Search Zillow listings and get full property details as JSON with the [Zillow Scraper API](https://hasdata.com/apis/zillow-api?utm_source=github&utm_medium=syndication&utm_campaign=zillow-api) from HasData.
+
+[Get an API key](https://app.hasdata.com/sign-up?utm_source=github&utm_medium=syndication&utm_campaign=zillow-api) | [API documentation](https://docs.hasdata.com/apis/zillow/listing?utm_source=github&utm_medium=syndication&utm_campaign=zillow-api)
 
 > HasData is an independent service and is not affiliated with, endorsed by, or sponsored by Zillow Group, Inc. Zillow is a trademark of its respective owner.
 
-## Getting real estate data from Zillow.com
-
-Zillow.com is a popular online platform where you can find real estate listings to rent, buy, and sell properties. To get public data from Zillow.com, you have several options. Let's break them down:
-
-1. Manual Data Collection. This means visiting Zillow.com, searching for the property or information you want, and manually extracting the data.
-
-2. API integration. With our Zillow Scraper API, you can retrieve public listing data from Zillow.com programmatically. Our NodeJS library makes it easy to access real estate data.
-
-3. [No-Code Scraper](https://hasdata.com/scrapers/zillow). We also offer a No-Code Scraper if you prefer a more user-friendly approach and want to avoid writing code.
-
-So whether you collect data manually, integrate our API, or use our No-Code Scraper, we give you different options to suit your needs. Each option has its own benefits, and you can choose the one that best suits your requirements and technical capabilities.
-
 ## Install
 
-`npm install @scrapeit-cloud/zillow-api`
+```bash
+npm install zillow-scraper-api
+```
 
-## API Key
-
-You'll need an API key to use the API and access its features. The API key is a unique identifier that lets you authenticate and make requests.
-
-To obtain your API key, sign up on HasData. HasData offers a user-friendly platform that provides access to various APIs. By signing up, you'll receive your API key and some free credits to get you started.
-
-Follow these steps to get your API key:
-
-1.  Visit [HasData](https://hasdata.com/) and navigate to the sign-up page.
-
-2.  Create your account by providing the necessary information.
-
-3.  After successfully signing up, log in to your account.
-
-4.  In your account dashboard, you'll find your API key, which you can use to authenticate your requests.
-
-
-Once you have your API key, you can integrate it into the library by initializing it with your key.
-
-## Use
-
-To get started, use this example:
+## Quick start
 
 ```js
-const ZillowAPI = require('@scrapeit-cloud/zillow-api');
-const zillowApi = new ZillowAPI('INSERT_YOUR_API_KEY');
+const ZillowAPI = require('zillow-scraper-api');
+
+const client = new ZillowAPI('YOUR_API_KEY');
 
 const main = async () => {
-  try {
-    const properties = await zillowApi.search({
-      keyword: 'new york, ny',
-      type: 'forSale',
-      price: {
-        min: 1000000,
-        max: 2200000,
-      },
-      homeTypes: ['house', 'apartment']
-    })
+  const result = await client.search({
+    keyword: 'New York, NY',
+    type: 'forSale',
+    price: { min: 1000000, max: 2000000 },
+    homeTypes: ['house', 'apartment'],
+  });
 
-    console.log(properties)
-  } catch(e) {
-    if (e.validationErrors) {
-      console.log(e.validationErrors)
-    }
-    console.log(e.message)
-  }
+  (result.properties || []).forEach((listing) => {
+    console.log(listing.price, listing.addressRaw, listing.url);
+  });
 };
 
-main();
+main().catch((error) => console.log(error.message));
 ```
-When using the API, both required and optional parameters are available for retrieving real estate listings. Required parameters:
 
--   keyword: The keyword used to search for listings.
+## Methods and parameters
 
--   type: The type of listing. Possible values are "forSale," "forRent," or "sold."
+| Method | What it does |
+| --- | --- |
+| `search(params)` | Searches listings by location and filters |
+| `property(params)` | Returns one property by its `url`: price history, tax history, Zestimate, schools, agent, description and photos |
 
-
-Optional parameters:
-
--   sort: The sorting option for the search results.
-
--   price: Specify the minimum and maximum price range.
-
--   beds: Specify the minimum and maximum number of bedrooms.
-
--   baths: Specify the minimum and maximum number of bathrooms and etc.
-
-
-You can also get data on one specific property using the link to the property page:
+Get one property:
 
 ```js
-const ZillowAPI = require('@scrapeit-cloud/zillow-api');
-const zillowApi = new ZillowAPI('INSERT_YOUR_API_KEY');
-
-const main = async () => {
-  try {
-    const property = await zillowApi.property({
-      url: "https://www.zillow.com/homedetails/57-Cowdry-Hollow-Rd-Berlin-NY-12022/32241485_zpid/"
-    })
-
-    console.log(property)
-  } catch(e) {
-    if (e.validationErrors) {
-      console.log(e.validationErrors)
-    }
-    console.log(e.message)
-  }
-};
-
-main();
+client.property({ url: 'https://www.zillow.com/homedetails/301-E-79th-St-APT-23S-New-York-NY-10075/31543731_zpid/' })
+  .then((result) => console.log(result.property))
+  .catch((error) => console.log(error.message));
 ```
-Please refer to the [API documentation](https://docs.hasdata.com/apis/zillow/listing) for more detailed information about available methods.
 
-## Use cases
+Add `extractAgentEmails: true` to also look for the agent's email. It costs extra credits.
 
-Our Zillow Scraper API can be useful for a variety of purposes. For example, Zillow.com provides a reliable platform to explore potential opportunities if you are considering investing in real estate. Collecting and comparing data becomes critical to effectively compare different options at different times and make informed decisions. This is where the API can come in handy.
+Parameters of `search`:
 
-You can access public real estate data using the API to view listing information and collect important statistics. This lets you stay on top of price trends and perform market analysis.
+| Parameter | What it does |
+| --- | --- |
+| `keyword` | Required. Location to search, for example `Austin, TX` |
+| `type` | Required. `forSale`, `forRent` or `sold` |
+| `sort` | `newest`, `priceLowToHigh`, `priceHighToLow`, `homesForYou`, `squareFeet`, `lotSize` and others |
+| `price` | Price range: `{ min, max }`. `beds`, `baths`, `yearBuilt`, `squareFeet` and `lotSize` work the same way |
+| `homeTypes` | List: `house`, `townhome`, `multiFamily`, `condo`, `lot`, `apartment`, `manufactured` |
+| `listingPublishOptions` | List: `ownerPosted`, `agentListed`, `newConstruction`, `foreclosures`, `auctions`, `foreclosed`, `preForeclosures` |
+| `pets` | List: `allowsLargeDogs`, `allowsSmallDogs`, `allowsCats` |
+| `otherAmenities` | List: `ac`, `pool`, `waterfront`, `onsiteParking`, `inUnitLaundry` and others |
+| `mustHaveGarage`, `singleStoryOnly`, `hide55plusCommunities` | `true` or `false` |
+| `daysOnZillow` | `1`, `7`, `14`, `30`, `90`, `6m`, `12m`, `24m`, `36m` |
+| `keywords` | Extra words to refine the search |
+| `page` | Page number |
 
-## Real estate data extraction
+All parameters are in the documentation: [search](https://docs.hasdata.com/apis/zillow/listing?utm_source=github&utm_medium=syndication&utm_campaign=zillow-api) and [property](https://docs.hasdata.com/apis/zillow/property?utm_source=github&utm_medium=syndication&utm_campaign=zillow-api).
 
-This library uses JavaScript to gather and provide public listing data. The NPM package is a great asset for those looking to build their own tool or simply retrieve data from Zillow.com.
+## Response
 
-If you build a Zillow.com scraper from scratch, you have to manage proxies, JavaScript rendering, and request reliability yourself.
+Shortened:
 
-With our API, you don't have to manage any of that. These concerns are handled on the API side, and you're provided with ready-to-use data.
+```json
+{
+  "requestMetadata": {"id": "9f1c3516-987e-46f5-b621-a0d435c0a632", "status": "ok"},
+  "searchInformation": {"totalResults": 2588},
+  "properties": [
+    {
+      "id": "29394634",
+      "url": "https://www.zillow.com/homedetails/5-Kern-Ramble-St-Austin-TX-78722/29394634_zpid/",
+      "homeType": "SINGLE_FAMILY",
+      "status": "FOR_SALE",
+      "currency": "$",
+      "price": 579000,
+      "rentZestimate": 2598,
+      "daysOnZillow": 1,
+      "area": 1448,
+      "address": {"street": "5 Kern Ramble St", "city": "Austin", "state": "TX", "zipcode": "78722"},
+      "latitude": 30.289158,
+      "longitude": -97.71697,
+      "beds": 2,
+      "baths": 2
+    }
+  ]
+}
+```
 
-## Build it yourself or use our API
+If nothing matches, the result has an `error` key with the reason and no `properties` or `property` key.
 
-As mentioned earlier, you can manage proxies and rendering yourself, or use our Zillow Scraper API to get public data from Zillow.com. In the first case, you would also need to analyze the website structure and extract the data yourself. If you use our API, you will receive ready-to-use data.
+## Errors
+
+The client throws an `Error` with the reason in `message` and the HTTP status in `statusCode`:
+
+- **401**: the API key is wrong.
+- **422**: a parameter is missing or invalid. The error also has `validationErrors`, a list with each field and the rule it broke.
+- **429**: too many requests at the same time for your plan. Wait for a running request to finish, then try again.
+
+```js
+client.search({ type: 'forSale' }).catch((error) => {
+  console.log(error.statusCode, error.message);
+  console.log(error.validationErrors);
+});
+```
+
+## Free plan
+
+The free plan includes 1,000 credits every month, no credit card required. See [plans and pricing](https://hasdata.com/prices?utm_source=github&utm_medium=syndication&utm_campaign=zillow-api).
+
+## Migrating from @scrapeit-cloud/zillow-api
+
+This package was `@scrapeit-cloud/zillow-api`, formerly Scrape-It.Cloud. Your API key stays the same.
+
+```bash
+npm uninstall @scrapeit-cloud/zillow-api
+npm install zillow-scraper-api
+```
+
+```js
+// before
+const ZillowAPI = require('@scrapeit-cloud/zillow-api');
+// after
+const ZillowAPI = require('zillow-scraper-api');
+```
+
+## License
+
+MIT
